@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<h1>Home page</h1>
+<h2>Este es el segundo ejemplo</h2>
+<h2 th:each="mensaje : ${mensajes}" th:text="${mensaje}"></h2>
+<h2><a href="/">Home page</a></h2>
+</body>
+</html>

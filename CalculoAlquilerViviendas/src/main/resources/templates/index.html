@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cálculo del alquiler de viviendas</title>
+    <style>
+        h1, h2 {
+            color: #173a63;
+        }
+
+        button {
+            padding: 6px 12px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 6px;
+            border: 1px solid #999;
+            text-align: left;
+        }
+
+        th {
+            background: #eee;
+        }
+    </style>
+</head>
+<body>
+<div class="contenedor">
+
+    <header>
+        <h1>Cálculo del alquiler de viviendas</h1>
+        <form th:action="@{/cerrar-sesion}" method="post">
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </header>
+
+    <section>
+        <h2>Nuevo cálculo</h2>
+
+        <form th:action="@{/calcular}" th:object="${alquilerForm}" method="post">
+
+            <div>
+                <label for="zona">Zona de la vivienda</label>
+                <select id="zona" th:field="*{zona}">
+                    <option th:each="zona : ${zonas}"
+                            th:value="${zona.name()}"
+                            th:text="|${zona.nombre} (${#numbers.formatDecimal(zona.precioMetroCuadrado, 0, 2)} €/m²)|">
+                    </option>
+                </select>
+            </div>
+
+            <div>
+                <label for="superficie">Superficie de la vivienda (m²)</label>
+                <input type="number" id="superficie" th:field="*{superficie}"
+                       min="0.01" step="0.01" placeholder="Ej. 80" required>
+                <span th:if="${#fields.hasErrors('superficie')}"
+                      th:errors="*{superficie}">Superficie no válida</span>
+            </div>
+
+            <div>
+                <label>Descuentos aplicables</label>
+                <div>
+                    <label>
+                        <input type="checkbox" th:field="*{familiaNumerosa}">
+                        Familia numerosa (10 %)
+                    </label>
+                    <label>
+                        <input type="checkbox" th:field="*{menorTreinta}">
+                        Menor de 30 años (5 %)
+                    </label>
+                    <label>
+                        <input type="checkbox" th:field="*{discapacidad}">
+                        Persona con discapacidad (15 %)
+                    </label>
+                </div>
+            </div>
+
+            <div>
+                <button type="submit">Calcular alquiler</button>
+            </div>
+        </form>
+    </section>
+
+    <section>
+        <h2>Historial de alquileres de la sesión</h2>
+
+        <p th:if="${#lists.isEmpty(historial)}">
+            Todavía no se ha calculado ningún alquiler.
+        </p>
+
+        <div th:unless="${#lists.isEmpty(historial)}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Zona</th>
+                    <th>Superficie</th>
+                    <th>Precio base</th>
+                    <th>Descuento</th>
+                    <th>Precio final</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="alquiler : ${historial}">
+                    <td th:text="${alquiler.zona.nombre}">Getafe</td>
+                    <td th:text="|${#numbers.formatDecimal(alquiler.superficie, 0, 2)} m²|">80 m²</td>
+                    <td th:text="|${#numbers.formatDecimal(alquiler.precioBase, 0, 2)} €|">960 €</td>
+                    <td th:text="|${alquiler.porcentajeDescuento} %|">15 %</td>
+                    <td th:text="|${#numbers.formatDecimal(alquiler.precioFinal, 0, 2)} €|">816 €</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+</body>
+</html>
